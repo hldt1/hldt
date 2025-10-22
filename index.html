@@ -1,0 +1,1866 @@
+<html lang="zh-CN"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>电梯维保专家 - 专业电梯维护与销售服务</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- GSAP 动画库 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/ScrollTrigger.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            300: '#7dd3fc',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        },
+                        secondary: {
+                            50: '#f8fafc',
+                            100: '#f1f5f9',
+                            200: '#e2e8f0',
+                            300: '#cbd5e1',
+                            400: '#94a3b8',
+                            500: '#64748b',
+                            600: '#475569',
+                            700: '#334155',
+                            800: '#1e293b',
+                            900: '#0f172a',
+                        },
+                    },
+                    fontFamily: {
+                        sans: ['Noto Sans SC', 'sans-serif'],
+                    },
+                },
+            },
+        };
+    </script>
+    
+    <style>
+        /* 流程卡片动画 */
+        .process-card {
+            transition: all 0.5s ease;
+        }
+        
+        .process-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .process-card:hover .w-16 {
+            transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(2, 132, 199, 0.5);
+        }
+        
+        /* 滚动动画 */
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        
+        .scroll-reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* 流程线动画 */
+        .process-card::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 100%;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(to right, var(--line-color), transparent);
+            transition: width 0.5s ease;
+        }
+        
+        .process-card:nth-child(1)::after {
+            --line-color: #0284c7;
+        }
+        
+        .process-card:nth-child(2)::after {
+            --line-color: #0ea5e9;
+        }
+        
+        .process-card:nth-child(3)::after {
+            --line-color: #38bdf8;
+        }
+        
+        .process-card:nth-child(4)::after {
+            display: none;
+        }
+        
+        .process-card.active::after {
+            width: 100%;
+        }
+        
+        /* 移动端适配 */
+        @media (max-width: 768px) {
+            .process-card {
+                margin-bottom: 2rem;
+            }
+            
+            .process-card::after {
+                top: 100%;
+                left: 50%;
+                width: 2px;
+                height: 2rem;
+                background: linear-gradient(to bottom, var(--line-color), transparent);
+            }
+        }
+    </style>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+        }
+
+        .text-gradient {
+            background: linear-gradient(90deg, #0ea5e9, #0369a1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .bg-gradient {
+            background: linear-gradient(135deg, #0c4a6e, #0ea5e9);
+        }
+
+        .service-card {
+            transition: all 0.3s ease;
+        }
+
+        .service-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .process-step {
+            transition: all 0.5s ease;
+        }
+
+        .process-step:hover {
+            transform: scale(1.05);
+        }
+
+        .case-card {
+            overflow: hidden;
+        }
+
+        .case-card img {
+            transition: transform 0.5s ease;
+        }
+
+        .case-card:hover img {
+            transform: scale(1.1);
+        }
+
+        .case-overlay {
+            background: linear-gradient(to top, rgba(12, 74, 110, 0.9), transparent);
+            opacity: 0.8;
+            transition: opacity 0.3s ease;
+        }
+
+        .case-card:hover .case-overlay {
+            opacity: 1;
+        }
+
+        #hero-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .chat-container {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .chat-message {
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+
+        .scroll-reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 响应式导航菜单 */
+        .mobile-menu {
+            display: none;
+        }
+
+        .mobile-menu.active {
+            display: flex;
+        }
+
+        /* AI评估工具样式 */
+        .ai-tool-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 10px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        /* 加载动画 */
+        .loading {
+            display: inline-block;
+            position: relative;
+            width: 80px;
+            height: 80px;
+        }
+
+        .loading div {
+            position: absolute;
+            top: 33px;
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            background: #0ea5e9;
+            animation-timing-function: cubic-bezier(0, 1, 1, 0);
+        }
+
+        .loading div:nth-child(1) {
+            left: 8px;
+            animation: loading1 0.6s infinite;
+        }
+
+        .loading div:nth-child(2) {
+            left: 8px;
+            animation: loading2 0.6s infinite;
+        }
+
+        .loading div:nth-child(3) {
+            left: 32px;
+            animation: loading2 0.6s infinite;
+        }
+
+        .loading div:nth-child(4) {
+            left: 56px;
+            animation: loading3 0.6s infinite;
+        }
+
+        @keyframes loading1 {
+            0% {
+                transform: scale(0);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        @keyframes loading3 {
+            0% {
+                transform: scale(1);
+            }
+            100% {
+                transform: scale(0);
+            }
+        }
+
+        @keyframes loading2 {
+            0% {
+                transform: translate(0, 0);
+            }
+            100% {
+                transform: translate(24px, 0);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-secondary-800">
+    <!-- 导航栏 -->
+    <nav class="bg-white shadow-md fixed w-full z-50">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center">
+                    <a href="#" class="flex items-center">
+                        <i class="fas fa-elevator text-primary-600 text-3xl mr-2"></i>
+                        <span class="text-2xl font-bold text-primary-800">湖南弘翎电梯有限公司</span>
+                    </a>
+                </div>
+                
+                <!-- 桌面导航菜单 -->
+                <div class="hidden md:flex space-x-8">
+                    <a href="#home" class="text-secondary-600 hover:text-primary-600 font-medium transition-colors">首页</a>
+                    <a href="#about" class="text-secondary-600 hover:text-primary-600 font-medium transition-colors">关于我们</a>
+                    <a href="#services" class="text-secondary-600 hover:text-primary-600 font-medium transition-colors">维保服务</a>
+                    <a href="#sales" class="text-secondary-600 hover:text-primary-600 font-medium transition-colors">电梯销售</a>
+                    <a href="#cases" class="text-secondary-600 hover:text-primary-600 font-medium transition-colors">成功案例</a>
+                    <a href="#contact" class="text-secondary-600 hover:text-primary-600 font-medium transition-colors">联系我们</a>
+                </div>
+                
+                <!-- 移动端菜单按钮 -->
+                <div class="md:hidden">
+                    <button id="menu-toggle" class="text-secondary-600 hover:text-primary-600 focus:outline-none">
+                        <i class="fas fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 移动端导航菜单 -->
+            <div id="mobile-menu" class="mobile-menu flex-col space-y-4 py-4 mt-2">
+                <a href="#home" class="text-secondary-600 hover:text-primary-600 font-medium transition-colors">首页</a>
+                <a href="#about" class="text-secondary-600 hover:text-primary-600 font-medium transition-colors">关于我们</a>
+                <a href="#services" class="text-secondary-600 hover:text-primary-600 font-medium transition-colors">维保服务</a>
+                <a href="#sales" class="text-secondary-600 hover:text-primary-600 font-medium transition-colors">电梯销售</a>
+                <a href="#cases" class="text-secondary-600 hover:text-primary-600 font-medium transition-colors">成功案例</a>
+                <a href="#contact" class="text-secondary-600 hover:text-primary-600 font-medium transition-colors">联系我们</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 首屏展示 -->
+    <section id="home" class="relative h-screen flex items-center overflow-hidden bg-gradient-to-br from-blue-900 to-blue-700">
+        <canvas id="hero-canvas" style="opacity: 0.3;"></canvas>
+        <div class="container mx-auto px-4 z-10">
+            <div class="max-w-3xl">
+                <h1 class="text-4xl md:text-6xl font-bold text-white mb-6 leading-tight drop-shadow-lg">
+                    专业<span class="text-cyan-300">电梯维保</span>服务<br>
+                    保障每一次安全出行
+                </h1>
+                <p class="text-xl md:text-2xl text-white mb-8 drop-shadow-md">
+                    我们提供全方位的电梯维护保养解决方案，
+                    让您的电梯始终处于最佳运行状态
+                </p>
+                <div class="flex flex-wrap gap-4">
+                    <a href="#services" class="bg-cyan-500 hover:bg-cyan-600 text-white font-medium py-3 px-6 rounded-lg transition-colors flex items-center shadow-lg hover:shadow-xl transform hover:-translate-y-1">
+                        <i class="fas fa-wrench mr-2"></i>
+                        了解维保服务
+                    </a>
+                    <a href="#ai-tool" class="bg-white hover:bg-gray-100 text-blue-800 font-medium py-3 px-6 rounded-lg transition-colors flex items-center shadow-lg hover:shadow-xl transform hover:-translate-y-1">
+                        <i class="fas fa-robot mr-2"></i>
+                        AI维保评估
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 text-white animate-bounce">
+            <a href="#about" class="flex flex-col items-center">
+                <span class="mb-2">了解更多</span>
+                <i class="fas fa-chevron-down"></i>
+            </a>
+        </div>
+    </section>
+
+    <!-- 关于我们 -->
+    <section id="about" class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16 scroll-reveal">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">关于我们</h2>
+                <div class="w-24 h-1 bg-primary-600 mx-auto mb-6"></div>
+                <p class="text-lg text-secondary-600 max-w-3xl mx-auto">
+                    我们是一家专注于电梯维保服务的专业公司，拥有经验丰富的技术团队和严格的质量管理体系，
+                    致力于为客户提供高质量、个性化的电梯维护解决方案
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                <div class="scroll-reveal">
+                    <img src="https://p3-doubao-search-sign.byteimg.com/labis/fa833efd2e5634ded0997866d4e03c3f~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&amp;x-expires=1776670159&amp;x-signature=RZ3vwpgUT8GK0H94CpBztX21kDI%3D" alt="电梯维保现场" class="rounded-lg shadow-xl w-full h-auto">
+                </div>
+                
+                <div class="scroll-reveal">
+                    <h3 class="text-2xl font-bold mb-6 text-primary-800">我们的核心优势</h3>
+                    <p class="text-secondary-600 mb-6">
+                        作为一家专注于电梯维保的专业团队，我们注重每一个细节，以客户需求为中心，
+                        提供量身定制的维保方案，确保您的电梯安全、高效运行。
+                    </p>
+                    
+                    <div class="space-y-4 mb-8">
+                        <div class="flex items-start">
+                            <div class="bg-primary-100 p-2 rounded-full mr-4">
+                                <i class="fas fa-user-friends text-primary-600"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-secondary-800">专人对接</h4>
+                                <p class="text-secondary-600">每个客户配备专属客户经理，随时响应需求，深入了解您的电梯状况</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="bg-primary-100 p-2 rounded-full mr-4">
+                                <i class="fas fa-bolt text-primary-600"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-secondary-800">快速响应</h4>
+                                <p class="text-secondary-600">小团队灵活调度，紧急情况1小时内到达现场，平均维修时间缩短30%</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="bg-primary-100 p-2 rounded-full mr-4">
+                                <i class="fas fa-wrench text-primary-600"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-secondary-800">灵活服务</h4>
+                                <p class="text-secondary-600">可根据您的需求调整维保计划，提供周末、夜间等非工作时间服务</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="bg-primary-100 p-2 rounded-full mr-4">
+                                <i class="fas fa-money-bill-wave text-primary-600"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-secondary-800">高性价比</h4>
+                                <p class="text-secondary-600">无中间环节，直接让利客户，价格比大型公司低15-20%，服务质量不打折</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <a href="#contact" class="inline-block bg-primary-600 hover:bg-primary-700 text-white font-medium py-3 px-6 rounded-lg transition-colors">
+                        联系我们
+                    </a>
+                </div>
+            </div>
+            
+            <!-- 我们的优势 -->
+            <div class="mt-20 scroll-reveal">
+                <h3 class="text-2xl font-bold mb-10 text-center">我们的核心优势</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <!-- 优势1：专人对接 -->
+                    <div class="bg-white p-6 rounded-lg shadow-md transform transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+                        <div class="w-16 h-16 bg-primary-100 rounded-full flex items-center justify-center mb-6 mx-auto">
+                            <i class="fas fa-user-friends text-2xl text-primary-600"></i>
+                        </div>
+                        <h4 class="text-xl font-bold mb-4 text-center">专人对接</h4>
+                        <p class="text-secondary-600 text-center">
+                            每个客户配备专属客户经理，随时响应需求，深入了解您的电梯状况和使用需求。
+                        </p>
+                    </div>
+                    
+                    <!-- 优势2：快速响应 -->
+                    <div class="bg-white p-6 rounded-lg shadow-md transform transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+                        <div class="w-16 h-16 bg-primary-100 rounded-full flex items-center justify-center mb-6 mx-auto">
+                            <i class="fas fa-bolt text-2xl text-primary-600"></i>
+                        </div>
+                        <h4 class="text-xl font-bold mb-4 text-center">快速响应</h4>
+                        <p class="text-secondary-600 text-center">
+                            小团队灵活调度，紧急情况1小时内到达现场，平均维修时间比行业标准缩短30%。
+                        </p>
+                    </div>
+                    
+                    <!-- 优势3：灵活服务 -->
+                    <div class="bg-white p-6 rounded-lg shadow-md transform transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+                        <div class="w-16 h-16 bg-primary-100 rounded-full flex items-center justify-center mb-6 mx-auto">
+                            <i class="fas fa-wrench text-2xl text-primary-600"></i>
+                        </div>
+                        <h4 class="text-xl font-bold mb-4 text-center">灵活服务</h4>
+                        <p class="text-secondary-600 text-center">
+                            可根据您的需求调整维保计划，提供周末、夜间等非工作时间服务，最小化对您的影响。
+                        </p>
+                    </div>
+                    
+                    <!-- 优势4：高性价比 -->
+                    <div class="bg-white p-6 rounded-lg shadow-md transform transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+                        <div class="w-16 h-16 bg-primary-100 rounded-full flex items-center justify-center mb-6 mx-auto">
+                            <i class="fas fa-money-bill-wave text-2xl text-primary-600"></i>
+                        </div>
+                        <h4 class="text-xl font-bold mb-4 text-center">高性价比</h4>
+                        <p class="text-secondary-600 text-center">无中间环节，直接让利客户，价格比大型公司低15-20%，服务质量不打折。</p>
+                    </div>
+                </div>
+                
+                <!-- 服务承诺 -->
+                <div class="mt-16 bg-gradient-to-r from-primary-700 to-primary-900 rounded-lg p-8 text-white">
+                    <div class="text-center mb-8">
+                        <h4 class="text-2xl font-bold">我们的服务承诺</h4>
+                        <p class="mt-2 opacity-80">以客户为中心，提供贴心、专业、高效的电梯维保服务</p>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="flex items-start">
+                            <div class="bg-white p-2 rounded-full mr-4">
+                                <i class="fas fa-check-circle text-primary-600 text-xl"></i>
+                            </div>
+                            <div>
+                                <h5 class="font-bold text-lg mb-2">透明服务</h5>
+                                <p class="opacity-90">详细记录每次维保过程，提供清晰的服务报告，让您了解每一分钱的去向</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="bg-white p-2 rounded-full mr-4">
+                                <i class="fas fa-check-circle text-primary-600 text-xl"></i>
+                            </div>
+                            <div>
+                                <h5 class="font-bold text-lg mb-2">问题预防</h5>
+                                <p class="opacity-90">不仅解决现有问题，更注重预防潜在故障，帮助您降低长期维护成本</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="bg-white p-2 rounded-full mr-4">
+                                <i class="fas fa-check-circle text-primary-600 text-xl"></i>
+                            </div>
+                            <div>
+                                <h5 class="font-bold text-lg mb-2">长期伙伴</h5>
+                                <p class="opacity-90">我们视每位客户为长期伙伴，提供持续的技术支持和服务优化</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 维保服务 -->
+    <section id="services" class="py-20 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16 scroll-reveal">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">我们的维保服务</h2>
+                <div class="w-24 h-1 bg-primary-600 mx-auto mb-6"></div>
+                <p class="text-lg text-secondary-600 max-w-3xl mx-auto">
+                    我们提供全面的电梯维护保养服务，确保您的电梯安全、高效运行，
+                    延长使用寿命，降低运营成本
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- 服务卡片 1 -->
+                <div class="bg-white rounded-lg shadow-lg overflow-hidden service-card scroll-reveal">
+                    <div class="h-48 overflow-hidden">
+                        <img src="https://p3-doubao-search-sign.byteimg.com/labis/adf7114383687502463bb4c417aeb093~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&amp;x-expires=1776670159&amp;x-signature=%2BMYKwmm701Gg4yeSspw%2BzL6HFbE%3D" alt="定期维护" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center mb-4">
+                            <div class="bg-primary-100 p-3 rounded-full mr-3">
+                                <i class="fas fa-calendar-check text-primary-600"></i>
+                            </div>
+                            <h3 class="text-xl font-bold">定期维护</h3>
+                        </div>
+                        <p class="text-secondary-600 mb-4">
+                            按照电梯使用频率和制造商建议，制定个性化的定期维护计划，
+                            提前发现并解决潜在问题，确保电梯安全运行。
+                        </p>
+                        <ul class="space-y-2 mb-6">
+                            <li class="flex items-center">
+                                <i class="fas fa-check text-green-500 mr-2"></i>
+                                <span>月度/季度/年度检查</span>
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-check text-green-500 mr-2"></i>
+                                <span>部件润滑与调整</span>
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-check text-green-500 mr-2"></i>
+                                <span>安全系统测试</span>
+                            </li>
+                        </ul>
+                        <a href="#contact" class="text-primary-600 hover:text-primary-700 font-medium flex items-center">
+                            了解详情
+                            <i class="fas fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- 服务卡片 2 -->
+                <div class="bg-white rounded-lg shadow-lg overflow-hidden service-card scroll-reveal">
+                    <div class="h-48 overflow-hidden">
+                        <img src="https://p11-doubao-search-sign.byteimg.com/labis/0ffab1382a37da56f1f3ba590a983509~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&amp;x-expires=1776670159&amp;x-signature=mx29WwIajcXvpmBBEgofo6ebWnc%3D" alt="紧急维修" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center mb-4">
+                            <div class="bg-primary-100 p-3 rounded-full mr-3">
+                                <i class="fas fa-exclamation-triangle text-primary-600"></i>
+                            </div>
+                            <h3 class="text-xl font-bold">紧急维修</h3>
+                        </div>
+                        <p class="text-secondary-600 mb-4">
+                            24小时全天候紧急维修服务，专业技术人员快速响应，
+                            及时解决电梯故障，最大限度减少停机时间。
+                        </p>
+                        <ul class="space-y-2 mb-6">
+                            <li class="flex items-center">
+                                <i class="fas fa-check text-green-500 mr-2"></i>
+                                <span>24/7 紧急响应</span>
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-check text-green-500 mr-2"></i>
+                                <span>快速到场维修</span>
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-check text-green-500 mr-2"></i>
+                                <span>故障诊断与排除</span>
+                            </li>
+                        </ul>
+                        <a href="#contact" class="text-primary-600 hover:text-primary-700 font-medium flex items-center">
+                            了解详情
+                            <i class="fas fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- 服务卡片 3 -->
+                <div class="bg-white rounded-lg shadow-lg overflow-hidden service-card scroll-reveal">
+                    <div class="h-48 overflow-hidden">
+                        <img src="https://p3-doubao-search-sign.byteimg.com/labis/35fa4603ddcf3d34c56da0c2a6cfd00b~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&amp;x-expires=1776670159&amp;x-signature=nQzIGKE9sn9GRcsm%2FrB1KobrFFs%3D" alt="安全检查" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center mb-4">
+                            <div class="bg-primary-100 p-3 rounded-full mr-3">
+                                <i class="fas fa-shield-alt text-primary-600"></i>
+                            </div>
+                            <h3 class="text-xl font-bold">安全检查</h3>
+                        </div>
+                        <p class="text-secondary-600 mb-4">
+                            全面的电梯安全检查服务，确保电梯符合最新的安全标准和法规要求，
+                            为乘客提供安全可靠的乘梯环境。
+                        </p>
+                        <ul class="space-y-2 mb-6">
+                            <li class="flex items-center">
+                                <i class="fas fa-check text-green-500 mr-2"></i>
+                                <span>安全装置检查</span>
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-check text-green-500 mr-2"></i>
+                                <span>合规性评估</span>
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-check text-green-500 mr-2"></i>
+                                <span>安全风险评估</span>
+                            </li>
+                        </ul>
+                        <a href="#contact" class="text-primary-600 hover:text-primary-700 font-medium flex items-center">
+                            了解详情
+                            <i class="fas fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- 服务卡片 4 -->
+                <div class="bg-white rounded-lg shadow-lg overflow-hidden service-card scroll-reveal">
+                    <div class="h-48 overflow-hidden">
+                        <img src="https://p11-doubao-search-sign.byteimg.com/labis/51ed3a8f2d535ed480268396d9f22c1d~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&amp;x-expires=1776670159&amp;x-signature=3zsJJaznobPcJpz7%2BlrdlK3r22I%3D" alt="部件更换" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center mb-4">
+                            <div class="bg-primary-100 p-3 rounded-full mr-3">
+                                <i class="fas fa-exchange-alt text-primary-600"></i>
+                            </div>
+                            <h3 class="text-xl font-bold">部件更换</h3>
+                        </div>
+                        <p class="text-secondary-600 mb-4">
+                            提供高质量的电梯零部件更换服务，使用原厂或同等质量的部件，
+                            确保电梯性能和安全。
+                        </p>
+                        <ul class="space-y-2 mb-6">
+                            <li class="flex items-center">
+                                <i class="fas fa-check text-green-500 mr-2"></i>
+                                <span>原厂品质部件</span>
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-check text-green-500 mr-2"></i>
+                                <span>专业安装调试</span>
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-check text-green-500 mr-2"></i>
+                                <span>部件质保服务</span>
+                            </li>
+                        </ul>
+                        <a href="#contact" class="text-primary-600 hover:text-primary-700 font-medium flex items-center">
+                            了解详情
+                            <i class="fas fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- 服务卡片 5 -->
+                <div class="bg-white rounded-lg shadow-lg overflow-hidden service-card scroll-reveal">
+                    <div class="h-48 overflow-hidden">
+                        <img src="https://p3-doubao-search-sign.byteimg.com/labis/a59b8eca167da07fcb3666e4d40692d7~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&amp;x-expires=1776670159&amp;x-signature=7kajLTBLE%2FUBJPr6yBSsNpfljac%3D" alt="电梯改造" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center mb-4">
+                            <div class="bg-primary-100 p-3 rounded-full mr-3">
+                                <i class="fas fa-sync-alt text-primary-600"></i>
+                            </div>
+                            <h3 class="text-xl font-bold">电梯改造</h3>
+                        </div>
+                        <p class="text-secondary-600 mb-4">
+                            针对老旧电梯提供现代化改造服务，提升电梯性能、安全性和舒适度，
+                            延长电梯使用寿命。
+                        </p>
+                        <ul class="space-y-2 mb-6">
+                            <li class="flex items-center">
+                                <i class="fas fa-check text-green-500 mr-2"></i>
+                                <span>控制系统升级</span>
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-check text-green-500 mr-2"></i>
+                                <span>轿厢内饰翻新</span>
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-check text-green-500 mr-2"></i>
+                                <span>节能改造</span>
+                            </li>
+                        </ul>
+                        <a href="#contact" class="text-primary-600 hover:text-primary-700 font-medium flex items-center">
+                            了解详情
+                            <i class="fas fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- 服务卡片 6 -->
+                <div class="bg-white rounded-lg shadow-lg overflow-hidden service-card scroll-reveal">
+                    <div class="h-48 overflow-hidden">
+                        <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/ca709edb5bf442ef9bd38bdf2e05ae96~tplv-a9rns2rl98-image.image?rcl=20251022152905C1FCDEE6D0CF565ADA7F&amp;rk3s=8e244e95&amp;rrcfp=f06b921b&amp;x-expires=1763710182&amp;x-signature=TQDnQWBo2%2FEwJ8Bbj4sGrXd1QCI%3D" alt="智能监控" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center mb-4">
+                            <div class="bg-primary-100 p-3 rounded-full mr-3">
+                                <i class="fas fa-cogs text-primary-600"></i>
+                            </div>
+                            <h3 class="text-xl font-bold">智能监控</h3>
+                        </div>
+                        <p class="text-secondary-600 mb-4">
+                            安装电梯智能监控系统，实时监测电梯运行状态，
+                            提前预警潜在故障，实现预测性维护。
+                        </p>
+                        <ul class="space-y-2 mb-6">
+                            <li class="flex items-center">
+                                <i class="fas fa-check text-green-500 mr-2"></i>
+                                <span>实时运行监控</span>
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-check text-green-500 mr-2"></i>
+                                <span>故障预警系统</span>
+                            </li>
+                            <li class="flex items-center">
+                                <i class="fas fa-check text-green-500 mr-2"></i>
+                                <span>远程诊断</span>
+                            </li>
+                        </ul>
+                        <a href="#contact" class="text-primary-600 hover:text-primary-700 font-medium flex items-center">
+                            了解详情
+                            <i class="fas fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 服务流程 -->
+    <section class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16 scroll-reveal">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">服务流程</h2>
+                <div class="w-24 h-1 bg-primary-600 mx-auto mb-6"></div>
+                <p class="text-lg text-secondary-600 max-w-3xl mx-auto">
+                    我们拥有标准化的服务流程，确保每一次维护都专业、高效、可靠
+                </p>
+            </div>
+            
+            <div class="relative">
+                <!-- 流程连接线 -->
+                <div class="hidden md:block absolute top-1/2 left-0 w-full h-1 bg-gray-200 transform -translate-y-1/2 z-0"></div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-8 relative z-10">
+                    <!-- 步骤 1 -->
+                    <div class="bg-white rounded-lg shadow-md p-6 text-center process-step scroll-reveal">
+                        <div class="w-16 h-16 bg-primary-600 text-white rounded-full flex items-center justify-center text-2xl font-bold mx-auto mb-4">
+                            1
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">需求评估</h3>
+                        <p class="text-secondary-600">
+                            了解客户电梯状况和需求，制定个性化维保方案
+                        </p>
+                    </div>
+                    
+                    <!-- 步骤 2 -->
+                    <div class="bg-white rounded-lg shadow-md p-6 text-center process-step scroll-reveal">
+                        <div class="w-16 h-16 bg-primary-600 text-white rounded-full flex items-center justify-center text-2xl font-bold mx-auto mb-4">
+                            2
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">定期维护</h3>
+                        <p class="text-secondary-600">
+                            按照计划进行全面检查、清洁、润滑和调整
+                        </p>
+                    </div>
+                    
+                    <!-- 步骤 3 -->
+                    <div class="bg-white rounded-lg shadow-md p-6 text-center process-step scroll-reveal">
+                        <div class="w-16 h-16 bg-primary-600 text-white rounded-full flex items-center justify-center text-2xl font-bold mx-auto mb-4">
+                            3
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">问题处理</h3>
+                        <p class="text-secondary-600">
+                            发现并解决潜在问题，更换磨损部件
+                        </p>
+                    </div>
+                    
+                    <!-- 步骤 4 -->
+                    <div class="bg-white rounded-lg shadow-md p-6 text-center process-step scroll-reveal">
+                        <div class="w-16 h-16 bg-primary-600 text-white rounded-full flex items-center justify-center text-2xl font-bold mx-auto mb-4">
+                            4
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">报告与跟进</h3>
+                        <p class="text-secondary-600">
+                            提供详细维保报告，定期跟进电梯运行状况
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 交互式维保流程图 -->
+            <div class="mt-16 scroll-reveal">
+                <h3 class="text-2xl font-bold mb-12 text-center">维保流程详解</h3>
+                
+                <div class="relative">
+                    <!-- 连接线 -->
+                    <div class="hidden md:block absolute top-1/2 left-0 w-full h-1 bg-gray-200 transform -translate-y-1/2 z-0"></div>
+                    
+                    <!-- 流程步骤 -->
+                    <div class="relative z-10">
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                            <!-- 步骤 1 -->
+                            <div class="process-card relative">
+                                <div class="bg-white rounded-lg shadow-lg p-6 text-center h-full transform transition-all duration-300 hover:shadow-xl hover:-translate-y-1 border-t-4 border-primary-600">
+                                    <div class="w-16 h-16 bg-primary-600 text-white rounded-full flex items-center justify-center text-2xl font-bold mx-auto mb-4 shadow-lg">
+                                        <i class="fas fa-search"></i>
+                                    </div>
+                                    <h3 class="text-xl font-bold mb-3">全面检测</h3>
+                                    <p class="text-secondary-600">
+                                        对电梯进行全方位检测，包括运行状态、安全装置、电气系统等
+                                    </p>
+                                </div>
+                                <div class="hidden md:block absolute top-1/2 left-full w-8 h-1 bg-primary-600 transform -translate-y-1/2"></div>
+                            </div>
+                            
+                            <!-- 步骤 2 -->
+                            <div class="process-card relative">
+                                <div class="bg-white rounded-lg shadow-lg p-6 text-center h-full transform transition-all duration-300 hover:shadow-xl hover:-translate-y-1 border-t-4 border-primary-500">
+                                    <div class="w-16 h-16 bg-primary-500 text-white rounded-full flex items-center justify-center text-2xl font-bold mx-auto mb-4 shadow-lg">
+                                        <i class="fas fa-tools"></i>
+                                    </div>
+                                    <h3 class="text-xl font-bold mb-3">专业维护</h3>
+                                    <p class="text-secondary-600">
+                                        根据检测结果进行专业维护，包括清洁、润滑、紧固等工作
+                                    </p>
+                                </div>
+                                <div class="hidden md:block absolute top-1/2 left-full w-8 h-1 bg-primary-500 transform -translate-y-1/2"></div>
+                            </div>
+                            
+                            <!-- 步骤 3 -->
+                            <div class="process-card relative">
+                                <div class="bg-white rounded-lg shadow-lg p-6 text-center h-full transform transition-all duration-300 hover:shadow-xl hover:-translate-y-1 border-t-4 border-primary-400">
+                                    <div class="w-16 h-16 bg-primary-400 text-white rounded-full flex items-center justify-center text-2xl font-bold mx-auto mb-4 shadow-lg">
+                                        <i class="fas fa-exchange-alt"></i>
+                                    </div>
+                                    <h3 class="text-xl font-bold mb-3">部件更换</h3>
+                                    <p class="text-secondary-600">
+                                        发现并解决潜在问题，更换磨损部件，确保电梯安全运行
+                                    </p>
+                                </div>
+                                <div class="hidden md:block absolute top-1/2 left-full w-8 h-1 bg-primary-400 transform -translate-y-1/2"></div>
+                            </div>
+                            
+                            <!-- 步骤 4 -->
+                            <div class="process-card relative">
+                                <div class="bg-white rounded-lg shadow-lg p-6 text-center h-full transform transition-all duration-300 hover:shadow-xl hover:-translate-y-1 border-t-4 border-primary-300">
+                                    <div class="w-16 h-16 bg-primary-300 text-white rounded-full flex items-center justify-center text-2xl font-bold mx-auto mb-4 shadow-lg">
+                                        <i class="fas fa-file-alt"></i>
+                                    </div>
+                                    <h3 class="text-xl font-bold mb-3">报告与跟进</h3>
+                                    <p class="text-secondary-600">
+                                        提供详细维保报告，定期跟进电梯运行状况，确保长期安全
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 流程说明 -->
+                <div class="mt-12 bg-gradient-to-r from-primary-700 to-primary-900 rounded-lg p-8 text-white">
+                    <div class="text-center mb-6">
+                        <h4 class="text-2xl font-bold">我们的维保承诺</h4>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="flex items-start">
+                            <div class="bg-white p-2 rounded-full mr-4">
+                                <i class="fas fa-clock text-primary-600 text-xl"></i>
+                            </div>
+                            <div>
+                                <h5 class="font-bold text-lg mb-2">24小时响应</h5>
+                                <p class="opacity-90">全天候服务热线，紧急情况30分钟内到达现场</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="bg-white p-2 rounded-full mr-4">
+                                <i class="fas fa-certificate text-primary-600 text-xl"></i>
+                            </div>
+                            <div>
+                                <h5 class="font-bold text-lg mb-2">专业认证</h5>
+                                <p class="opacity-90">所有技术人员均持有专业资格证书，确保服务质量</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="bg-white p-2 rounded-full mr-4">
+                                <i class="fas fa-shield-alt text-primary-600 text-xl"></i>
+                            </div>
+                            <div>
+                                <h5 class="font-bold text-lg mb-2">安全保障</h5>
+                                <p class="opacity-90">严格执行安全标准，确保维保过程零事故</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 电梯销售 -->
+    <section id="sales" class="py-20 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16 scroll-reveal">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">电梯销售</h2>
+                <div class="w-24 h-1 bg-primary-600 mx-auto mb-6"></div>
+                <p class="text-lg text-secondary-600 max-w-3xl mx-auto">
+                    除了专业的维保服务，我们还提供高品质的新电梯销售，
+                    为您的建筑提供安全、高效、舒适的垂直交通解决方案
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                <div class="scroll-reveal">
+                    <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/af50ab6770ba4c4889d2c81115ef8f96~tplv-a9rns2rl98-image.image?rcl=20251022152905C1FCDEE6D0CF565ADA7F&amp;rk3s=8e244e95&amp;rrcfp=f06b921b&amp;x-expires=1763710183&amp;x-signature=FLl%2FFre41pPI3Eb20gjy6%2Be4v08%3D" alt="豪华电梯" class="rounded-lg shadow-xl w-full h-auto">
+                </div>
+                
+                <div class="scroll-reveal">
+                    <h3 class="text-2xl font-bold mb-6 text-primary-800">高品质电梯解决方案</h3>
+                    <p class="text-secondary-600 mb-8">
+                        我们与知名电梯制造商合作，提供多种类型的高品质电梯，
+                        满足不同建筑和客户的需求，从设计、安装到售后，提供一站式服务。
+                    </p>
+                    
+                    <div class="space-y-6">
+                        <div class="flex">
+                            <div class="bg-primary-100 p-3 rounded-full mr-4 mt-1">
+                                <i class="fas fa-building text-primary-600"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-secondary-800">乘客电梯</h4>
+                                <p class="text-secondary-600">适用于住宅、办公楼、酒店等场所，提供舒适、安全的乘梯体验</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex">
+                            <div class="bg-primary-100 p-3 rounded-full mr-4 mt-1">
+                                <i class="fas fa-cargo-plane text-primary-600"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-secondary-800">载货电梯</h4>
+                                <p class="text-secondary-600">适用于商场、仓库、工厂等场所，高效、耐用的货物运输解决方案</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex">
+                            <div class="bg-primary-100 p-3 rounded-full mr-4 mt-1">
+                                <i class="fas fa-hospital text-primary-600"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-secondary-800">医用电梯</h4>
+                                <p class="text-secondary-600">专为医院设计，平稳、安静、卫生，满足医疗设备运输需求</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex">
+                            <div class="bg-primary-100 p-3 rounded-full mr-4 mt-1">
+                                <i class="fas fa-city text-primary-600"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-secondary-800">观光电梯</h4>
+                                <p class="text-secondary-600">提供开阔视野，适用于酒店、商场、景区等场所，提升建筑品质</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-8">
+                        <a href="#contact" class="inline-block bg-primary-600 hover:bg-primary-700 text-white font-medium py-3 px-6 rounded-lg transition-colors">
+                            咨询详情
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 成功案例 -->
+    <section id="cases" class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16 scroll-reveal">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">成功案例</h2>
+                <div class="w-24 h-1 bg-primary-600 mx-auto mb-6"></div>
+                <p class="text-lg text-secondary-600 max-w-3xl mx-auto">
+                    我们已为众多客户提供专业的电梯维保服务，
+                    以下是部分成功案例展示
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- 案例 1 -->
+                <div class="case-card rounded-lg overflow-hidden shadow-lg scroll-reveal">
+                    <div class="relative h-64">
+                        <img src="https://p11-doubao-search-sign.byteimg.com/tos-cn-i-xv4ileqgde/fc93491f770e4b819eae9cbf4c63a3f5~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&amp;x-expires=1776670159&amp;x-signature=egKBqwnkflvJLWaWYctV%2BsOx%2Ffc%3D" alt="商业综合体案例" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 case-overlay flex flex-col justify-end p-6">
+                            <h3 class="text-xl font-bold text-white mb-2">商业综合体电梯维保</h3>
+                            <p class="text-gray-100 mb-4">
+                                为大型商业综合体提供全方位电梯维保服务，
+                                确保高峰期电梯安全高效运行
+                            </p>
+                            <button class="view-case bg-white text-primary-600 px-4 py-2 rounded-lg font-medium" data-case="case1">
+                                查看详情
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 案例 2 -->
+                <div class="case-card rounded-lg overflow-hidden shadow-lg scroll-reveal">
+                    <div class="relative h-64">
+                        <img src="https://p11-doubao-search-sign.byteimg.com/tos-cn-i-xv4ileqgde/0636d618d7a1497e9c83c60af39c7913~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&amp;x-expires=1776670159&amp;x-signature=de6vzxjMbSBbFSc960kGRA6blIA%3D" alt="住宅小区案例" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 case-overlay flex flex-col justify-end p-6">
+                            <h3 class="text-xl font-bold text-white mb-2">住宅小区电梯维保</h3>
+                            <p class="text-gray-100 mb-4">
+                                为多个住宅小区提供定期电梯维护服务，
+                                保障居民出行安全
+                            </p>
+                            <button class="view-case bg-white text-primary-600 px-4 py-2 rounded-lg font-medium" data-case="case2">
+                                查看详情
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 案例 3 -->
+                <div class="case-card rounded-lg overflow-hidden shadow-lg scroll-reveal">
+                    <div class="relative h-64">
+                        <img src="https://p3-doubao-search-sign.byteimg.com/labis/2df8b3b05bfc1bc21cbd53aad25cdeb5~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&amp;x-expires=1776670159&amp;x-signature=yokvwA9JPfGg7Yb96xzNGZkYK4k%3D" alt="医院电梯案例" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 case-overlay flex flex-col justify-end p-6">
+                            <h3 class="text-xl font-bold text-white mb-2">园区电梯维保</h3>
+                            <p class="text-gray-100 mb-4">为多家园区提供专业电梯维保服务， 确保园区设备和人员运输安全</p>
+                            <button class="view-case bg-white text-primary-600 px-4 py-2 rounded-lg font-medium" data-case="case3">
+                                查看详情
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 案例详情弹窗 -->
+            <div id="case-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden">
+                <div class="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+                    <div class="p-6">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 id="case-title" class="text-2xl font-bold text-primary-800"></h3>
+                            <button id="close-modal" class="text-secondary-500 hover:text-secondary-800 focus:outline-none">
+                                <i class="fas fa-times text-xl"></i>
+                            </button>
+                        </div>
+                        <div id="case-content"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI维保评估工具 -->
+    <section id="ai-tool" class="py-20 bg-gradient">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16 scroll-reveal">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4 text-white">AI智能维保评估</h2>
+                <div class="w-24 h-1 bg-white mx-auto mb-6"></div>
+                <p class="text-lg text-gray-100 max-w-3xl mx-auto">
+                    通过我们的AI智能评估工具，只需输入您的电梯信息，
+                    即可获取初步的维保方案和建议
+                </p>
+            </div>
+            
+            <div class="max-w-4xl mx-auto ai-tool-container p-8 scroll-reveal">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <h3 class="text-2xl font-bold mb-6 text-primary-800">电梯信息</h3>
+                        <form id="ai-evaluation-form">
+                            <div class="mb-4">
+                                <label for="elevator-type" class="block text-secondary-700 font-medium mb-2">电梯类型</label>
+                                <select id="elevator-type" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                    <option value="">请选择电梯类型</option>
+                                    <option value="passenger">乘客电梯</option>
+                                    <option value="cargo">载货电梯</option>
+                                    <option value="medical">医用电梯</option>
+                                    <option value="observation">观光电梯</option>
+                                </select>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="elevator-brand" class="block text-secondary-700 font-medium mb-2">电梯品牌</label>
+                                <input type="text" id="elevator-brand" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="请输入电梯品牌">
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="elevator-age" class="block text-secondary-700 font-medium mb-2">使用年限</label>
+                                <input type="number" id="elevator-age" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="请输入使用年限（年）">
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="elevator-floor" class="block text-secondary-700 font-medium mb-2">楼层数</label>
+                                <input type="number" id="elevator-floor" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="请输入楼层数">
+                            </div>
+                            
+                            <div class="mb-6">
+                                <label for="elevator-problem" class="block text-secondary-700 font-medium mb-2">当前问题（可选）</label>
+                                <textarea id="elevator-problem" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="请描述电梯当前存在的问题（如噪音、振动等）"></textarea>
+                            </div>
+                            
+                            <button type="submit" class="w-full bg-primary-600 hover:bg-primary-700 text-white font-medium py-3 px-6 rounded-lg transition-colors">
+                                获取评估报告
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-2xl font-bold mb-6 text-primary-800">评估结果</h3>
+                        <div id="evaluation-result" class="bg-gray-50 rounded-lg p-6 min-h-[300px]">
+                            <div class="text-center text-secondary-500 py-12">
+                                <i class="fas fa-robot text-4xl mb-4"></i>
+                                <p>请填写左侧电梯信息并提交评估</p>
+                            </div>
+                        </div>
+                        
+                        <div id="evaluation-loading" class="hidden bg-gray-50 rounded-lg p-6 min-h-[300px] flex items-center justify-center">
+                            <div class="loading">
+                                <div></div>
+                                <div></div>
+                                <div></div>
+                                <div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 联系我们 -->
+    <section id="contact" class="py-20 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16 scroll-reveal">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">联系我们</h2>
+                <div class="w-24 h-1 bg-primary-600 mx-auto mb-6"></div>
+                <p class="text-lg text-secondary-600 max-w-3xl mx-auto">
+                    如果您有任何关于电梯维保或销售的需求，请随时联系我们，
+                    我们的专业团队将为您提供最优质的服务
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                <!-- 联系表单 -->
+                <div class="bg-white rounded-lg shadow-lg p-8 scroll-reveal">
+                    <h3 class="text-2xl font-bold mb-6 text-primary-800">发送消息</h3>
+                    <form id="contact-form">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label for="name" class="block text-secondary-700 font-medium mb-2">姓名</label>
+                                <input type="text" id="name" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="请输入您的姓名">
+                            </div>
+                            
+                            <div>
+                                <label for="phone" class="block text-secondary-700 font-medium mb-2">电话</label>
+                                <input type="tel" id="phone" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="请输入您的电话">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="email" class="block text-secondary-700 font-medium mb-2">邮箱</label>
+                            <input type="email" id="email" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="请输入您的邮箱">
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="service-type" class="block text-secondary-700 font-medium mb-2">服务类型</label>
+                            <select id="service-type" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                <option value="">请选择服务类型</option>
+                                <option value="maintenance">维保服务</option>
+                                <option value="repair">紧急维修</option>
+                                <option value="sales">电梯销售</option>
+                                <option value="other">其他</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label for="message" class="block text-secondary-700 font-medium mb-2">留言内容</label>
+                            <textarea id="message" rows="5" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500" placeholder="请详细描述您的需求"></textarea>
+                        </div>
+                        
+                        <button type="submit" class="w-full bg-primary-600 hover:bg-primary-700 text-white font-medium py-3 px-6 rounded-lg transition-colors">
+                            提交
+                        </button>
+                    </form>
+                </div>
+                
+                <!-- 联系信息 -->
+                <div class="scroll-reveal">
+                    <div class="bg-white rounded-lg shadow-lg p-8 mb-8">
+                        <h3 class="text-2xl font-bold mb-6 text-primary-800">联系方式</h3>
+                        
+                        <div class="space-y-6">
+                            <div class="flex items-start">
+                                <div class="bg-primary-100 p-3 rounded-full mr-4">
+                                    <i class="fas fa-map-marker-alt text-primary-600"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-secondary-800">公司地址</h4>
+                                    <p class="text-secondary-600">湖南省长沙市长沙县万家丽北路1段和悦城S1栋</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="bg-primary-100 p-3 rounded-full mr-4">
+                                    <i class="fas fa-phone-alt text-primary-600"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-secondary-800">联系电话</h4>
+                                    <p class="text-secondary-600">18478881848</p>
+                                    <p class="text-secondary-600">18008461848</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="bg-primary-100 p-3 rounded-full mr-4">
+                                    <i class="fas fa-envelope text-primary-600"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-secondary-800">电子邮箱</h4>
+                                    <p class="text-secondary-600">465120312@qq.com</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="bg-primary-100 p-3 rounded-full mr-4">
+                                    <i class="fas fa-clock text-primary-600"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-secondary-800">工作时间</h4>
+                                    <p class="text-secondary-600">周一至周五: 9:00 - 18:00</p>
+                                    <p class="text-secondary-600">24小时紧急服务热线: 18008461848</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 紧急服务 -->
+                    <div class="bg-primary-600 rounded-lg shadow-lg p-8 text-white">
+                        <div class="flex items-center mb-6">
+                            <i class="fas fa-headset text-3xl mr-4"></i>
+                            <h3 class="text-2xl font-bold">24小时紧急服务</h3>
+                        </div>
+                        <p class="mb-6">
+                            电梯故障？不要担心，我们提供全天候紧急维修服务，
+                            专业技术人员快速响应，及时解决问题。
+                        </p>
+                        <div class="flex items-center justify-between bg-white bg-opacity-20 rounded-lg p-4">
+                            <span class="font-bold">紧急服务热线</span>
+                            <span class="text-2xl font-bold">18008461848</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="bg-secondary-900 text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
+                <!-- 公司信息 -->
+                <div>
+                    <div class="flex items-center mb-6">
+                        <i class="fas fa-elevator text-primary-400 text-3xl mr-2"></i>
+                        <span class="text-2xl font-bold">湖南弘翎电梯有限公司</span>
+                    </div>
+                    <p class="text-gray-400 mb-6">
+                        专业的电梯维保服务提供商，致力于为客户提供安全、高效、可靠的电梯维护解决方案。
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fab fa-weixin text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fab fa-weibo text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fab fa-qq text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- 快速链接 -->
+                <div>
+                    <h4 class="text-lg font-bold mb-6">快速链接</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#home" class="text-gray-400 hover:text-white transition-colors">首页</a></li>
+                        <li><a href="#about" class="text-gray-400 hover:text-white transition-colors">关于我们</a></li>
+                        <li><a href="#services" class="text-gray-400 hover:text-white transition-colors">维保服务</a></li>
+                        <li><a href="#sales" class="text-gray-400 hover:text-white transition-colors">电梯销售</a></li>
+                        <li><a href="#cases" class="text-gray-400 hover:text-white transition-colors">成功案例</a></li>
+                        <li><a href="#contact" class="text-gray-400 hover:text-white transition-colors">联系我们</a></li>
+                    </ul>
+                </div>
+                
+                <!-- 服务项目 -->
+                <div>
+                    <h4 class="text-lg font-bold mb-6">服务项目</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#services" class="text-gray-400 hover:text-white transition-colors">定期维护</a></li>
+                        <li><a href="#services" class="text-gray-400 hover:text-white transition-colors">紧急维修</a></li>
+                        <li><a href="#services" class="text-gray-400 hover:text-white transition-colors">安全检查</a></li>
+                        <li><a href="#services" class="text-gray-400 hover:text-white transition-colors">部件更换</a></li>
+                        <li><a href="#services" class="text-gray-400 hover:text-white transition-colors">电梯改造</a></li>
+                        <li><a href="#services" class="text-gray-400 hover:text-white transition-colors">智能监控</a></li>
+                    </ul>
+                </div>
+                
+                <!-- 联系信息 -->
+                <div>
+                    <h4 class="text-lg font-bold mb-6">联系我们</h4>
+                    <ul class="space-y-3">
+                        <li class="flex items-start">
+                            <i class="fas fa-map-marker-alt mt-1 mr-3 text-primary-400"></i>
+                            <span class="text-gray-400">长沙县和悦城S1栋</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-phone-alt mt-1 mr-3 text-primary-400"></i>
+                            <span class="text-gray-400">18008461848</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-envelope mt-1 mr-3 text-primary-400"></i>
+                            <span class="text-gray-400">465120312@qq.com</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 pt-8 mt-8 text-center">
+                <p class="text-gray-400">© 2023 湖南弘翎电梯有限公司. 保留所有权利.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 返回顶部按钮 -->
+    <button id="back-to-top" class="fixed bottom-8 right-8 bg-primary-600 text-white w-12 h-12 rounded-full flex items-center justify-center shadow-lg opacity-0 invisible transition-all duration-300">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <!-- JavaScript -->
+    <script>
+        
+        
+        // 导航菜单切换
+        document.getElementById('menu-toggle').addEventListener('click', function() {
+            document.getElementById('mobile-menu').classList.toggle('active');
+        });
+        
+        // 滚动显示元素
+        function revealOnScroll() {
+            const reveals = document.querySelectorAll('.scroll-reveal');
+            
+            for (let i = 0; i < reveals.length; i++) {
+                const windowHeight = window.innerHeight;
+                const elementTop = reveals[i].getBoundingClientRect().top;
+                const elementVisible = 150;
+                
+                if (elementTop < windowHeight - elementVisible) {
+                    reveals[i].classList.add('active');
+                }
+            }
+            
+            // 流程卡片动画
+            const processCards = document.querySelectorAll('.process-card');
+            processCards.forEach((card, index) => {
+                const cardTop = card.getBoundingClientRect().top;
+                if (cardTop < windowHeight - 100) {
+                    setTimeout(() => {
+                        card.classList.add('active');
+                    }, index * 200);
+                }
+            });
+        }
+        
+        window.addEventListener('scroll', revealOnScroll);
+        revealOnScroll(); // 初始检查
+        
+        // 数字计数动画
+        function animateCounters() {
+            const counters = document.querySelectorAll('.counter');
+            const speed = 200;
+            
+            counters.forEach(counter => {
+                const target = +counter.getAttribute('data-target');
+                const count = +counter.innerText;
+                const increment = target / speed;
+                
+                if (count < target) {
+                    counter.innerText = Math.ceil(count + increment);
+                    setTimeout(animateCounters, 1);
+                } else {
+                    counter.innerText = target;
+                }
+            });
+        }
+        
+        // 检查元素是否在视口中
+        function isInViewport(element) {
+            const rect = element.getBoundingClientRect();
+            return (
+                rect.top >= 0 &&
+                rect.left >= 0 &&
+                rect.bottom <= (window.innerHeight || document.documentElement.clientHeight) &&
+                rect.right <= (window.innerWidth || document.documentElement.clientWidth)
+            );
+        }
+        
+        // 当计数器进入视口时开始动画
+        function checkCounters() {
+            const countersSection = document.querySelector('.counter').parentElement.parentElement;
+            if (isInViewport(countersSection)) {
+                animateCounters();
+                window.removeEventListener('scroll', checkCounters);
+            }
+        }
+        
+        window.addEventListener('scroll', checkCounters);
+        checkCounters(); // 初始检查
+        
+        // 返回顶部按钮
+        const backToTopButton = document.getElementById('back-to-top');
+        
+        window.addEventListener('scroll', () => {
+            if (window.pageYOffset > 300) {
+                backToTopButton.classList.remove('opacity-0', 'invisible');
+                backToTopButton.classList.add('opacity-100', 'visible');
+            } else {
+                backToTopButton.classList.remove('opacity-100', 'visible');
+                backToTopButton.classList.add('opacity-0', 'invisible');
+            }
+        });
+        
+        backToTopButton.addEventListener('click', () => {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+        
+        // 案例详情弹窗
+        const caseButtons = document.querySelectorAll('.view-case');
+        const caseModal = document.getElementById('case-modal');
+        const closeModal = document.getElementById('close-modal');
+        const caseTitle = document.getElementById('case-title');
+        const caseContent = document.getElementById('case-content');
+        
+        // 案例数据
+        const casesData = {
+            case1: {
+                title: "商业综合体电梯维保案例",
+                content: `
+                    <div class="space-y-6">
+                        <img src="https://p11-doubao-search-sign.byteimg.com/tos-cn-i-xv4ileqgde/fc93491f770e4b819eae9cbf4c63a3f5~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1776670159&x-signature=egKBqwnkflvJLWaWYctV%2BsOx%2Ffc%3D" alt="商业综合体案例" class="w-full h-auto rounded-lg">
+                        
+                        <div>
+                            <h4 class="text-xl font-bold mb-3">项目背景</h4>
+                            <p class="text-secondary-600">
+                                该商业综合体位于市中心，拥有20部电梯，包括12部乘客电梯、6部自动扶梯和2部载货电梯。
+                                由于客流量大，电梯使用频率高，需要专业的维保服务确保电梯安全高效运行。
+                            </p>
+                        </div>
+                        
+                        <div>
+                            <h4 class="text-xl font-bold mb-3">我们的解决方案</h4>
+                            <ul class="list-disc pl-5 space-y-2 text-secondary-600">
+                                <li>制定个性化维保计划，每月进行一次全面检查和维护</li>
+                                <li>在高峰期增派技术人员现场待命，及时处理突发情况</li>
+                                <li>安装智能监控系统，实时监测电梯运行状态</li>
+                                <li>定期对电梯进行深度清洁和润滑，延长使用寿命</li>
+                            </ul>
+                        </div>
+                        
+                        <div>
+                            <h4 class="text-xl font-bold mb-3">项目成果</h4>
+                            <ul class="list-disc pl-5 space-y-2 text-secondary-600">
+                                <li>电梯故障率降低80%</li>
+                                <li>平均维修响应时间缩短至15分钟</li>
+                                <li>电梯运行效率提升30%</li>
+                                <li>客户满意度达到98%</li>
+                            </ul>
+                        </div>
+                    </div>
+                `
+            },
+            case2: {
+                title: "住宅小区电梯维保案例",
+                content: `
+                    <div class="space-y-6">
+                        <img src="https://p11-doubao-search-sign.byteimg.com/tos-cn-i-xv4ileqgde/0636d618d7a1497e9c83c60af39c7913~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1776670159&x-signature=de6vzxjMbSBbFSc960kGRA6blIA%3D" alt="住宅小区案例" class="w-full h-auto rounded-lg">
+                        
+                        <div>
+                            <h4 class="text-xl font-bold mb-3">项目背景</h4>
+                            <p class="text-secondary-600">
+                                该住宅小区共有8栋高层住宅楼，每栋楼配备3部乘客电梯，共计24部电梯。
+                                由于电梯已使用10年以上，故障率逐渐上升，需要全面的维保服务。
+                            </p>
+                        </div>
+                        
+                        <div>
+                            <h4 class="text-xl font-bold mb-3">我们的解决方案</h4>
+                            <ul class="list-disc pl-5 space-y-2 text-secondary-600">
+                                <li>对所有电梯进行全面检测，评估电梯状况</li>
+                                <li>制定季度维保计划，重点关注老旧部件</li>
+                                <li>更换关键磨损部件，提升电梯安全性</li>
+                                <li>对电梯控制系统进行升级改造</li>
+                                <li>为业主提供电梯安全使用培训</li>
+                            </ul>
+                        </div>
+                        
+                        <div>
+                            <h4 class="text-xl font-bold mb-3">项目成果</h4>
+                            <ul class="list-disc pl-5 space-y-2 text-secondary-600">
+                                <li>电梯运行更加平稳，噪音明显降低</li>
+                                <li>电梯故障率降低75%</li>
+                                <li>电梯运行能耗降低20%</li>
+                                <li>延长电梯使用寿命5-8年</li>
+                                <li>业主满意度显著提升</li>
+                            </ul>
+                        </div>
+                    </div>
+                `
+            },
+            case3: {
+                title: "医院电梯维保案例",
+                content: `
+                    <div class="space-y-6">
+                        <img src="https://p3-doubao-search-sign.byteimg.com/labis/2df8b3b05bfc1bc21cbd53aad25cdeb5~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1776670159&x-signature=yokvwA9JPfGg7Yb96xzNGZkYK4k%3D" alt="医院电梯案例" class="w-full h-auto rounded-lg">
+                        
+                        <div>
+                            <h4 class="text-xl font-bold mb-3">项目背景</h4>
+                            <p class="text-secondary-600">
+                                该医院是一家三级甲等综合医院，拥有30部电梯，包括15部医用电梯、10部乘客电梯和5部载货电梯。
+                                医院对电梯的安全性、平稳性和可靠性要求极高，需要专业的维保服务。
+                            </p>
+                        </div>
+                        
+                        <div>
+                            <h4 class="text-xl font-bold mb-3">我们的解决方案</h4>
+                            <ul class="list-disc pl-5 space-y-2 text-secondary-600">
+                                <li>组建专业医疗电梯维保团队，定期接受医疗电梯专项培训</li>
+                                <li>制定严格的维保计划，每月进行两次全面检查</li>
+                                <li>使用医用级润滑剂和清洁剂，确保电梯卫生</li>
+                                <li>建立24小时应急响应机制，确保电梯故障快速处理</li>
+                                <li>定期对电梯进行消毒处理，预防交叉感染</li>
+                            </ul>
+                        </div>
+                        
+                        <div>
+                            <h4 class="text-xl font-bold mb-3">项目成果</h4>
+                            <ul class="list-disc pl-5 space-y-2 text-secondary-600">
+                                <li>电梯运行平稳，满足医疗设备运输需求</li>
+                                <li>电梯故障率降至0.5%以下</li>
+                                <li>应急响应时间控制在10分钟以内</li>
+                                <li>电梯卫生状况达到医院标准</li>
+                                <li>获得医院管理层高度评价</li>
+                            </ul>
+                        </div>
+                    </div>
+                `
+            }
+        };
+        
+        // 打开案例详情
+        caseButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const caseId = button.getAttribute('data-case');
+                const caseData = casesData[caseId];
+                
+                caseTitle.textContent = caseData.title;
+                caseContent.innerHTML = caseData.content;
+                caseModal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden'; // 防止背景滚动
+            });
+        });
+        
+        // 关闭案例详情
+        closeModal.addEventListener('click', () => {
+            caseModal.classList.add('hidden');
+            document.body.style.overflow = 'auto'; // 恢复背景滚动
+        });
+        
+        // 点击模态框外部关闭
+        window.addEventListener('click', (e) => {
+            if (e.target === caseModal) {
+                caseModal.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            }
+        });
+        
+        // AI维保评估工具
+        const aiForm = document.getElementById('ai-evaluation-form');
+        const evaluationResult = document.getElementById('evaluation-result');
+        const evaluationLoading = document.getElementById('evaluation-loading');
+        
+        aiForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // 获取表单数据
+            const elevatorType = document.getElementById('elevator-type').value;
+            const elevatorBrand = document.getElementById('elevator-brand').value;
+            const elevatorAge = document.getElementById('elevator-age').value;
+            const elevatorFloor = document.getElementById('elevator-floor').value;
+            const elevatorProblem = document.getElementById('elevator-problem').value;
+            
+            // 表单验证
+            if (!elevatorType || !elevatorBrand || !elevatorAge || !elevatorFloor) {
+                alert('请填写完整的电梯信息');
+                return;
+            }
+            
+            // 显示加载动画
+            evaluationResult.classList.add('hidden');
+            evaluationLoading.classList.remove('hidden');
+            
+            // 模拟AI评估过程
+            setTimeout(() => {
+                // 根据输入生成评估结果
+                let result = generateEvaluationResult(elevatorType, elevatorBrand, elevatorAge, elevatorFloor, elevatorProblem);
+                
+                // 显示评估结果
+                evaluationLoading.classList.add('hidden');
+                evaluationResult.innerHTML = result;
+                evaluationResult.classList.remove('hidden');
+            }, 2000);
+        });
+        
+        // 生成评估结果
+        function generateEvaluationResult(type, brand, age, floor, problem) {
+            // 电梯类型中文
+            const typeMap = {
+                'passenger': '乘客电梯',
+                'cargo': '载货电梯',
+                'medical': '医用电梯',
+                'observation': '观光电梯'
+            };
+            
+            // 维保建议
+            let maintenanceSuggestion = '';
+            let priority = '';
+            
+            if (age < 5) {
+                maintenanceSuggestion = '您的电梯使用年限较短，建议每季度进行一次常规维护，每年进行一次全面检查。';
+                priority = '低';
+            } else if (age < 10) {
+                maintenanceSuggestion = '您的电梯已进入中年期，建议每月进行一次常规维护，每半年进行一次全面检查，并重点关注关键部件的磨损情况。';
+                priority = '中';
+            } else {
+                maintenanceSuggestion = '您的电梯已使用10年以上，建议每两周进行一次常规维护，每季度进行一次全面检查，并考虑对部分老旧部件进行更换或升级。';
+                priority = '高';
+            }
+            
+            // 问题处理建议
+            let problemSuggestion = '';
+            if (problem) {
+                if (problem.includes('噪音')) {
+                    problemSuggestion = '<div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-4"><div class="flex"><div class="flex-shrink-0"><i class="fas fa-exclamation-triangle text-yellow-400"></i></div><div class="ml-3"><p class="text-sm text-yellow-700">检测到噪音问题，可能是由于部件磨损或润滑不足导致。建议尽快安排专业技术人员进行检查和处理。</p></div></div>';
+                } else if (problem.includes('振动')) {
+                    problemSuggestion = '<div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-4"><div class="flex"><div class="flex-shrink-0"><i class="fas fa-exclamation-triangle text-yellow-400"></i></div><div class="ml-3"><p class="text-sm text-yellow-700">检测到振动问题，可能是由于导轨不平整或部件松动导致。建议尽快安排专业技术人员进行检查和处理。</p></div></div>';
+                } else if (problem.includes('故障')) {
+                    problemSuggestion = '<div class="bg-red-50 border-l-4 border-red-400 p-4 mb-4"><div class="flex"><div class="flex-shrink-0"><i class="fas fa-exclamation-circle text-red-400"></i></div><div class="ml-3"><p class="text-sm text-red-700">检测到故障问题，建议立即停止使用该电梯，并联系我们的24小时紧急维修热线：400-888-8888</p></div></div>';
+                }
+            }
+            
+            // 生成结果HTML
+            return `
+                <div class="space-y-4">
+                    <div class="bg-green-50 border-l-4 border-green-400 p-4">
+                        <div class="flex">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-check-circle text-green-400"></i>
+                            </div>
+                            <div class="ml-3">
+                                <p class="text-sm text-green-700">
+                                    评估完成！根据您提供的信息，我们为您生成了以下维保建议。
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    ${problemSuggestion}
+                    
+                    <div class="bg-blue-50 p-4 rounded-lg">
+                        <h4 class="font-bold text-blue-800 mb-2">电梯信息摘要</h4>
+                        <ul class="space-y-2 text-sm">
+                            <li><span class="font-medium">电梯类型：</span>${typeMap[type] || type}</li>
+                            <li><span class="font-medium">电梯品牌：</span>${brand}</li>
+                            <li><span class="font-medium">使用年限：</span>${age}年</li>
+                            <li><span class="font-medium">楼层数：</span>${floor}层</li>
+                            <li><span class="font-medium">维保优先级：</span><span class="font-bold ${priority === '高' ? 'text-red-600' : priority === '中' ? 'text-yellow-600' : 'text-green-600'}">${priority}</span></li>
+                        </ul>
+                    </div>
+                    
+                    <div>
+                        <h4 class="font-bold text-secondary-800 mb-2">维保建议</h4>
+                        <p class="text-secondary-600">${maintenanceSuggestion}</p>
+                    </div>
+                    
+                    <div>
+                        <h4 class="font-bold text-secondary-800 mb-2">下一步行动</h4>
+                        <ul class="list-disc pl-5 space-y-2 text-secondary-600">
+                            <li>联系我们的客服团队，预约专业技术人员进行现场评估</li>
+                            <li>根据评估结果，制定个性化的维保计划</li>
+                            <li>定期进行维护保养，确保电梯安全运行</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="mt-6 text-center">
+                        <a href="#contact" class="inline-block bg-primary-600 hover:bg-primary-700 text-white font-medium py-2 px-4 rounded-lg transition-colors">
+                            预约现场评估
+                        </a>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // 联系表单提交
+        const contactForm = document.getElementById('contact-form');
+        
+        contactForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // 获取表单数据
+            const name = document.getElementById('name').value;
+            const phone = document.getElementById('phone').value;
+            const email = document.getElementById('email').value;
+            const serviceType = document.getElementById('service-type').value;
+            const message = document.getElementById('message').value;
+            
+            // 表单验证
+            if (!name || !phone || !email || !serviceType || !message) {
+                alert('请填写完整的联系信息');
+                return;
+            }
+            
+            // 模拟表单提交
+            alert('感谢您的留言！我们的客服团队将在24小时内与您联系。');
+            contactForm.reset();
+        });
+        
+        // Three.js 背景动画
+        function initThreeBackground() {
+            const canvas = document.getElementById('hero-canvas');
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            
+            const renderer = new THREE.WebGLRenderer({
+                canvas: canvas,
+                alpha: true,
+                antialias: true
+            });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            
+            // 创建粒子
+            const particlesGeometry = new THREE.BufferGeometry();
+            const particlesCount = 1500;
+            
+            const posArray = new Float32Array(particlesCount * 3);
+            
+            for (let i = 0; i < particlesCount * 3; i++) {
+                posArray[i] = (Math.random() - 0.5) * 10;
+            }
+            
+            particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            
+            const particlesMaterial = new THREE.PointsMaterial({
+                size: 0.005,
+                color: 0xffffff
+            });
+            
+            const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+            scene.add(particlesMesh);
+            
+            // 添加光源
+            const ambientLight = new THREE.AmbientLight(0x404040);
+            scene.add(ambientLight);
+            
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.5);
+            directionalLight.position.set(0, 1, 1);
+            scene.add(directionalLight);
+            
+            camera.position.z = 5;
+            
+            // 动画
+            function animate() {
+                requestAnimationFrame(animate);
+                
+                particlesMesh.rotation.y += 0.001;
+                particlesMesh.rotation.x += 0.0005;
+                
+                renderer.render(scene, camera);
+            }
+            
+            animate();
+            
+            // 响应式调整
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+        
+        // 初始化Three.js背景
+        window.addEventListener('load', initThreeBackground);
+    </script>
+
+
+</body></html>
